@@ -1,0 +1,24 @@
+{
+  "name": "Receta Panadera",
+  "short_name": "Panadero",
+  "description": "Calculadora de porcentajes panaderos con portada personalizable",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#b45f2b",
+  "background_color": "#fdf8f0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

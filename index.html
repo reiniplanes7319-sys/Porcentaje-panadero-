@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Receta Panadera · PWA instalable</title>
+    <!-- PWA / Manifest & Theme -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#b45f2b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Panadero">
+    <meta name="description" content="Calculadora de porcentajes panaderos · Personaliza harina y porcentajes">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            background: #fdf8f0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(240, 200, 150, 0.08) 0%, rgba(200, 140, 80, 0.03) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .container {
+            background: #fffef7;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.08);
+            max-width: 860px;
+            width: 100%;
+            padding: 1.8rem 2rem 2.2rem;
+            border: 1px solid #f0e0ce;
+        }
+
+        /* Portada personalizable */
+        .portada-container {
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+        .portada-imagen {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            border: 2px solid #e2cfb7;
+            background: #f9efdf;
+            transition: 0.2s;
+        }
+        .portada-default {
+            background: #e7cfb5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            color: #7c562e;
+            font-weight: bold;
+        }
+        .selector-portada {
+            margin-top: 0.6rem;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .selector-portada label {
+            background: #f2e5d8;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        #inputPortada {
+            display: none;
+        }
+
+        .pan-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .pan-svg {
+            width: 80px;
+            height: auto;
+            margin-bottom: 0.3rem;
+            display: inline-block;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+        }
+        h1 {
+            font-size: 2rem;
+            color: #b45f2b;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin: 0.2rem 0;
+        }
+        .sub {
+            text-align: center;
+            color: #a0744c;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+            border-bottom: 1px solid #eedbc8;
+            padding-bottom: 0.8rem;
+        }
+
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.6rem;
+            background: #fefaf5;
+            padding: 0.5rem 1rem;
+            border-radius: 1.2rem;
+            border-left: 5px solid #dba570;
+        }
+        .form-group label {
+            font-weight: 700;
+            min-width: 110px;
+            color: #5a3e28;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .input-wrapper input, .input-wrapper select {
+            padding: 0.6rem 0.8rem;
+            font-size: 0.95rem;
+            border: 1px solid #e2cfb7;
+            border-radius: 1.2rem;
+            background: white;
+            font-weight: 500;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus {
+            outline: none;
+            border-color: #c28244;
+            box-shadow: 0 0 0 3px rgba(194, 130, 68, 0.15);
+        }
+        .porcentaje-input {
+            width: 85px;
+            text-align: center;
+        }
+        .unit-select {
+            width: 90px;
+            background-color: #fff7ed;
+            cursor: pointer;
+        }
+        .info-unidad {
+            font-size: 0.7rem;
+            color: #9b7a5c;
+        }
+
+        .resultados {
+            background: #fff9f2;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin-top: 1.8rem;
+            border: 1px solid #eedbc8;
+        }
+        .resultados h3 {
+            color: #b45f2b;
+            margin-bottom: 0.9rem;
+            font-size: 1.25rem;
+            border-left: 6px solid #e1b282;
+            padding-left: 0.8rem;
+        }
+        .ingrediente {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.7rem;
+            padding: 0.2rem 0;
+            border-bottom: 1px dashed #eedbc8;
+        }
+        .ingrediente .nombre {
+            font-weight: 600;
+            color: #6b4c33;
+            font-size: 0.95rem;
+        }
+        .ingrediente .valor {
+            font-weight: 700;
+            font-size: 1rem;
+            background: #ffffff;
+            padding: 0.2rem 0.9rem;
+            border-radius: 2rem;
+            font-family: monospace;
+            color: #a65d2a;
+            border: 1px solid #e7cfb5;
+        }
+        .error-message {
+            color: #c23b22;
+            background: #fff0e6;
+            padding: 0.6rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+        .peso-total {
+            background: #f9efdf;
+            border-radius: 1rem;
+            padding: 0.7rem 1rem;
+            margin: 1rem 0 0.8rem;
+            text-align: center;
+            font-weight: bold;
+            color: #7c562e;
+        }
+
+        .registro-piezas {
+            background: #faf1e6;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            margin-top: 1.5rem;
+            border: 1px solid #e6cfb5;
+        }
+        .flex-pieza {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.6rem;
+        }
+        .flex-pieza label {
+            font-weight: 700;
+            color: #7a542e;
+        }
+        #pesoPieza {
+            width: 130px;
+            padding: 0.5rem;
+            border-radius: 2rem;
+            border: 1px solid #dbbc97;
+            background: white;
+            text-align: center;
+        }
+        .btn-copiar {
+            background: #c28244;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .btn-copiar:hover {
+            background: #9e6433;
+            transform: scale(0.97);
+        }
+        .info-pieza {
+            margin-top: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #7a562e;
+            background: #fff7e8;
+            padding: 0.3rem 0.9rem;
+            border-radius: 2rem;
+            display: inline-block;
+        }
+
+        .registro-visible {
+            margin-top: 2rem;
+            background: #fffcf5;
+            border-radius: 1.2rem;
+            border: 2px solid #e8cfb2;
+            padding: 1.2rem;
+        }
+        .registro-visible h4 {
+            color: #b45f2b;
+            font-size: 1rem;
+            margin-bottom: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .registro-visible textarea {
+            width: 100%;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background: #fffefa;
+            border: 1px solid #e2cfb7;
+            border-radius: 1rem;
+            resize: vertical;
+            color: #2d2a1f;
+            line-height: 1.45;
+            min-height: 220px;
+        }
+
+        .info {
+            background: #f8efdf;
+            font-size: 0.75rem;
+            color: #9b6e48;
+            margin-top: 1.2rem;
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+        .reset {
+            margin-top: 1.2rem;
+            background: #d68941;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.6rem;
+            border-radius: 2.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            transition: all 0.2s;
+        }
+        .reset:hover {
+            background: #b86c2e;
+            transform: scale(0.97);
+        }
+        @media (max-width: 600px) {
+            .container { padding: 1.2rem; }
+            .form-group label { min-width: 85px; }
+            .porcentaje-input { width: 70px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- PORTADA PERSONALIZABLE CON FOTO -->
+    <div class="portada-container">
+        <img id="portadaImg" class="portada-imagen" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200'%3E%3Crect width='800' height='200' fill='%23e7cfb5'/%3E%3Ctext x='400' y='110' font-size='20' fill='%237c562e' text-anchor='middle' font-family='monospace'%3E🍞 SUBE TU FOTO DE PORTADA 🥖%3C/text%3E%3C/svg%3E" alt="Portada personalizable">
+        <div class="selector-portada">
+            <label for="inputPortada">📸 Cambiar foto de portada</label>
+            <input type="file" id="inputPortada" accept="image/jpeg, image/png, image/webp">
+            <button id="resetPortada" class="btn-copiar" style="background:#9e9a8c;">♻️ Restaurar por defecto</button>
+        </div>
+    </div>
+
+    <div class="pan-header">
+        <svg class="pan-svg" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 35 C18 30, 22 22, 30 20 L70 20 C78 22, 82 30, 80 35 L75 65 C72 72, 65 75, 50 75 C35 75, 28 72, 25 65 L20 35Z" fill="#E8B87A" stroke="#B46A2E" stroke-width="1.5"/>
+            <path d="M32 32 L38 32 M62 32 L68 32 M50 28 L50 24" stroke="#B46A2E" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M30 45 L70 45 M28 55 L72 55" stroke="#D49A54" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>
+            <circle cx="50" cy="68" r="3" fill="#F7D19E" stroke="#C27E3A" stroke-width="0.8"/>
+        </svg>
+        <h1>🥖 Receta Panadera</h1>
+        <p class="sub">⚖️ Valores iniciales fijos · App instalable · Portada personalizada</p>
+    </div>
+
+    <div class="form-grid">
+        <!-- HARINA (por defecto 18000 g) -->
+        <div class="form-group">
+            <label>🌾 HARINA</label>
+            <div class="input-wrapper">
+                <input type="number" id="harinaValor" step="any" value="18000" style="width: 130px;" placeholder="ej: 5000">
+                <select id="unidadHarina" class="unit-select">
+                    <option value="g">gramos (g)</option>
+                    <option value="kg">kilos (kg)</option>
+                </select>
+                <span class="info-unidad">(base 100%)</span>
+            </div>
+        </div>
+
+        <!-- LEVADURA 0.96% -->
+        <div class="form-group">
+            <label>🍞 LEVADURA</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcLevadura" class="porcentaje-input" step="0.01" value="0.96" min="0" max="12">
+                <span>%</span>
+            </div>
+        </div>
+
+        <!-- MEJORANTE 0.1% -->
+        <div class="form-group">
+            <label>✨ MEJORANTE</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcMejorante" class="porcentaje-input" step="0.01" value="0.1" min="0" max="5">
+                <span>%</span>
+            </div>
+        </div>
+
+        <!-- AZÚCAR 1.5% -->
+        <div class="form-group">
+            <label>🍯 AZÚCAR</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcAzucar" class="porcentaje-input" step="0.1" value="1.5" min="0" max="20">
+                <span>%</span>
+            </div>
+        </div>
+
+        <!-- AGUA 52% -->
+        <div class="form-group">
+            <label>💧 AGUA</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcAgua" class="porcentaje-input" step="0.1" value="52" min="0" max="130">
+                <span>%</span>
+                <select id="unidadAguaResultado" class="unit-select">
+                    <option value="ml">ml</option>
+                    <option value="L">Litros (L)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SAL 1.63% -->
+        <div class="form-group">
+            <label>🧂 SAL</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcSal" class="porcentaje-input" step="0.01" value="1.63" min="0" max="8">
+                <span>%</span>
+            </div>
+        </div>
+
+        <!-- ACEITE 2.3% -->
+        <div class="form-group">
+            <label>🧈 ACEITE / GRASA</label>
+            <div class="input-wrapper">
+                <input type="number" id="porcGrasa" class="porcentaje-input" step="0.1" value="2.3" min="0" max="25">
+                <span>%</span>
+                <select id="unidadAceiteResultado" class="unit-select">
+                    <option value="g" selected>gramos (g)</option>
+                    <option value="ml">mililitros (ml)</option>
+                    <option value="L">Litros (L)</option>
+                </select>
+                <span class="info-unidad">(densidad aceite ≈ 0.92 g/ml)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="resultados">
+        <h3>📋 Ingredientes calculados</h3>
+        <div id="listaResultados"></div>
+        <div id="pesoTotalDisplay" class="peso-total">⚖️ Peso total de masa: -- g</div>
+
+        <div class="registro-piezas">
+            <div class="flex-pieza">
+                <label>🍞 Peso por pieza (gramos):</label>
+                <input type="number" id="pesoPieza" step="1" value="250" placeholder="ej: 250">
+                <button id="copiarRecetaBtn" class="btn-copiar">📋 Copiar receta</button>
+            </div>
+            <div id="cantidadPiezas" class="info-pieza">→ Esperando cálculo...</div>
+        </div>
+
+        <div class="registro-visible">
+            <h4>📄 REGISTRO DE LA RECETA (texto visible y copiable)</h4>
+            <textarea id="registroTexto" rows="8" readonly style="font-family: 'Courier New', monospace;"></textarea>
+        </div>
+    </div>
+
+    <div class="info">
+        💡 <strong>Valores fijos por defecto:</strong> Harina 18000 g · Levadura 0.96% · Mejorante 0.1% · Azúcar 1.5% · Agua 52% · Sal 1.63% · Aceite 2.3%.<br>
+        Puedes cambiarlos manualmente. El botón "Restaurar" vuelve a estos valores. Para instalar la app, busca en tu navegador "Instalar aplicación" o "Añadir a pantalla de inicio".
+    </div>
+    <button class="reset" id="resetBtn">🔄 Restaurar valores por defecto</button>
+</div>
+
+<script>
+    // Elementos DOM
+    const harinaInputValor = document.getElementById('harinaValor');
+    const unidadHarinaSelect = document.getElementById('unidadHarina');
+    const porcAgua = document.getElementById('porcAgua');
+    const porcSal = document.getElementById('porcSal');
+    const porcLevadura = document.getElementById('porcLevadura');
+    const porcAzucar = document.getElementById('porcAzucar');
+    const porcGrasa = document.getElementById('porcGrasa');
+    const porcMejorante = document.getElementById('porcMejorante');
+    const unidadAguaResultado = document.getElementById('unidadAguaResultado');
+    const unidadAceiteResultado = document.getElementById('unidadAceiteResultado');
+    const listaResultados = document.getElementById('listaResultados');
+    const pesoTotalDisplay = document.getElementById('pesoTotalDisplay');
+    const pesoPiezaInput = document.getElementById('pesoPieza');
+    const cantidadPiezasSpan = document.getElementById('cantidadPiezas');
+    const copiarBtn = document.getElementById('copiarRecetaBtn');
+    const registroTextarea = document.getElementById('registroTexto');
+
+    let harinaGramos = 18000;
+    const DENSIDAD_ACEITE = 0.92;
+
+    // --- Portada personalizada ---
+    const portadaImg = document.getElementById('portadaImg');
+    const inputPortada = document.getElementById('inputPortada');
+    const resetPortadaBtn = document.getElementById('resetPortada');
+    const DEFAULT_PORTADA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200'%3E%3Crect width='800' height='200' fill='%23e7cfb5'/%3E%3Ctext x='400' y='110' font-size='20' fill='%237c562e' text-anchor='middle' font-family='monospace'%3E🍞 SUBE TU FOTO DE PORTADA 🥖%3C/text%3E%3C/svg%3E";
+    
+    // Cargar imagen guardada en localStorage
+    const savedPortada = localStorage.getItem('portadaPanadera');
+    if (savedPortada) {
+        portadaImg.src = savedPortada;
+    } else {
+        portadaImg.src = DEFAULT_PORTADA;
+    }
+    
+    inputPortada.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const imgData = ev.target.result;
+                portadaImg.src = imgData;
+                localStorage.setItem('portadaPanadera', imgData);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    resetPortadaBtn.addEventListener('click', () => {
+        portadaImg.src = DEFAULT_PORTADA;
+        localStorage.removeItem('portadaPanadera');
+        inputPortada.value = '';
+    });
+
+    // --- Funciones de la calculadora (igual que antes) ---
+    function actualizarHarinaDesdeInput() {
+        let rawValue = harinaInputValor.value.trim();
+        if (rawValue === "") { harinaGramos = NaN; return; }
+        let valorNumerico = parseFloat(rawValue);
+        if (isNaN(valorNumerico)) { harinaGramos = NaN; return; }
+        const unidad = unidadHarinaSelect.value;
+        harinaGramos = (unidad === 'kg') ? valorNumerico * 1000 : valorNumerico;
+    }
+
+    function sincronizarCampoHarina() {
+        if (isNaN(harinaGramos) || harinaGramos <= 0) return;
+        const unidad = unidadHarinaSelect.value;
+        let valorMostrado = (unidad === 'kg') ? harinaGramos / 1000 : harinaGramos;
+        harinaInputValor.value = (unidad === 'kg') ? valorMostrado.toFixed(3) : Math.round(valorMostrado * 10) / 10;
+    }
+
+    function formatearNumero(valor, decimales = 1) {
+        if (isNaN(valor)) return "?";
+        let redondeado = Math.round(valor * Math.pow(10, decimales)) / Math.pow(10, decimales);
+        return redondeado.toString().replace(/\.?0+$/, '');
+    }
+
+    function formatearGramos(gramos) {
+        if (isNaN(gramos)) return "?";
+        if (gramos < 1 && gramos > 0) return gramos.toFixed(2).replace(/\.?0+$/, '');
+        if (Math.abs(gramos - Math.round(gramos)) < 0.01) return Math.round(gramos).toString();
+        return gramos.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function generarTextoReceta(harinaTxt, levaduraG, mejG, azucarG, aguaTxt, salG, aceiteTxt, pesoTxt, divisionTxt) {
+        return `📜 RECETA DE PAN (Calculadora Panadera) 📜\n─────────────────────────────────\n🌾 Harina: ${harinaTxt}\n🍞 Levadura: ${levaduraG} g\n✨ Mejorante: ${mejG} g\n🍯 Azúcar: ${azucarG} g\n💧 Agua: ${aguaTxt}\n🧂 Sal: ${salG} g\n🧈 Aceite / Grasa: ${aceiteTxt}\n─────────────────────────────────\n${pesoTxt}\n🍞 División: ${divisionTxt}`;
+    }
+
+    function actualizarRegistroVisible(harinaTxt, levaduraG, mejG, azucarG, aguaTxt, salG, aceiteTxt, pesoTxt, divisionTxt) {
+        registroTextarea.value = generarTextoReceta(harinaTxt, levaduraG, mejG, azucarG, aguaTxt, salG, aceiteTxt, pesoTxt, divisionTxt);
+    }
+
+    function mostrarError(mensaje) {
+        listaResultados.innerHTML = `<div class="error-message">⚠️ ${mensaje}</div>`;
+        pesoTotalDisplay.innerHTML = `⚖️ Peso total de masa: --`;
+        cantidadPiezasSpan.innerHTML = `→ Esperando datos válidos`;
+        registroTextarea.value = "";
+    }
+
+    let ultimoPesoTotal = 0;
+    function calcularTodo() {
+        if (isNaN(harinaGramos) || harinaGramos <= 0) {
+            mostrarError("Ingresa una cantidad válida de harina (número positivo).");
+            return;
+        }
+        const harinaBase = harinaGramos;
+        const pctAgua = parseFloat(porcAgua.value) || 0;
+        const pctSal = parseFloat(porcSal.value) || 0;
+        const pctLevadura = parseFloat(porcLevadura.value) || 0;
+        const pctAzucar = parseFloat(porcAzucar.value) || 0;
+        const pctGrasa = parseFloat(porcGrasa.value) || 0;
+        const pctMejorante = parseFloat(porcMejorante.value) || 0;
+
+        const gramosAgua = (harinaBase * pctAgua) / 100;
+        const gramosSal = (harinaBase * pctSal) / 100;
+        const gramosLevadura = (harinaBase * pctLevadura) / 100;
+        const gramosAzucar = (harinaBase * pctAzucar) / 100;
+        const gramosGrasa = (harinaBase * pctGrasa) / 100;
+        const gramosMejorante = (harinaBase * pctMejorante) / 100;
+
+        ultimoPesoTotal = harinaBase + gramosAgua + gramosSal + gramosLevadura + gramosAzucar + gramosGrasa + gramosMejorante;
+        const pesoTotalTexto = `⚖️ Peso total de masa: ${formatearGramos(ultimoPesoTotal)} g`;
+        pesoTotalDisplay.innerHTML = pesoTotalTexto;
+
+        const unidadHarina = unidadHarinaSelect.value;
+        let harinaMostrada = unidadHarina === 'kg' ? harinaBase / 1000 : harinaBase;
+        let unidadHarinaTexto = unidadHarina === 'kg' ? 'kg' : 'g';
+        let harinaFormateada = unidadHarina === 'kg' ? formatearNumero(harinaMostrada, 3) + ' ' + unidadHarinaTexto : formatearGramos(harinaMostrada) + ' ' + unidadHarinaTexto;
+
+        const unidadAgua = unidadAguaResultado.value;
+        let aguaMostrada = unidadAgua === 'L' ? gramosAgua / 1000 : gramosAgua;
+        let aguaFormateada = unidadAgua === 'L' ? formatearNumero(aguaMostrada, 3) + ' L' : formatearGramos(aguaMostrada) + ' ml';
+
+        const unidadAceite = unidadAceiteResultado.value;
+        let aceiteMostrada, unidadAceiteTexto;
+        if (unidadAceite === 'ml') {
+            aceiteMostrada = gramosGrasa / DENSIDAD_ACEITE;
+            unidadAceiteTexto = 'ml';
+        } else if (unidadAceite === 'L') {
+            aceiteMostrada = gramosGrasa / DENSIDAD_ACEITE / 1000;
+            unidadAceiteTexto = 'L';
+        } else {
+            aceiteMostrada = gramosGrasa;
+            unidadAceiteTexto = 'g';
+        }
+        let aceiteFormateada;
+        if (unidadAceite === 'L') {
+            aceiteFormateada = formatearNumero(aceiteMostrada, 3) + ' ' + unidadAceiteTexto;
+        } else if (unidadAceite === 'ml') {
+            aceiteFormateada = formatearNumero(aceiteMostrada, 1) + ' ' + unidadAceiteTexto;
+        } else {
+            aceiteFormateada = formatearGramos(aceiteMostrada) + ' ' + unidadAceiteTexto;
+        }
+
+        const htmlVisual = `
+            <div class="ingrediente"><span class="nombre">🌾 Harina</span><span class="valor">${harinaFormateada}</span></div>
+            <div class="ingrediente"><span class="nombre">🍞 Levadura (${pctLevadura}%)</span><span class="valor">${formatearGramos(gramosLevadura)} g</span></div>
+            <div class="ingrediente"><span class="nombre">✨ Mejorante (${pctMejorante}%)</span><span class="valor">${formatearGramos(gramosMejorante)} g</span></div>
+            <div class="ingrediente"><span class="nombre">🍯 Azúcar (${pctAzucar}%)</span><span class="valor">${formatearGramos(gramosAzucar)} g</span></div>
+            <div class="ingrediente"><span class="nombre">💧 Agua (${pctAgua}%)</span><span class="valor">${aguaFormateada}</span></div>
+            <div class="ingrediente"><span class="nombre">🧂 Sal (${pctSal}%)</span><span class="valor">${formatearGramos(gramosSal)} g</span></div>
+            <div class="ingrediente"><span class="nombre">🧈 Aceite / Grasa (${pctGrasa}%)</span><span class="valor">${aceiteFormateada}</span></div>
+        `;
+        listaResultados.innerHTML = htmlVisual;
+
+        let piezasTexto = "";
+        const pesoPieza = parseFloat(pesoPiezaInput.value);
+        if (!isNaN(pesoPieza) && pesoPieza > 0) {
+            let cantidad = Math.floor(ultimoPesoTotal / pesoPieza);
+            let resto = ultimoPesoTotal % pesoPieza;
+            piezasTexto = `Salen ${cantidad} pieza(s) de ${formatearGramos(pesoPieza)} g cada una. ${resto > 0 ? `(Sobran ${formatearGramos(resto)} g)` : ''}`;
+            cantidadPiezasSpan.innerHTML = `✅ ${piezasTexto}`;
+        } else {
+            piezasTexto = "Ingresa un peso válido por pieza";
+            cantidadPiezasSpan.innerHTML = '⚠️ Ingresa un peso válido (gramos)';
+        }
+
+        actualizarRegistroVisible(harinaFormateada, formatearGramos(gramosLevadura), formatearGramos(gramosMejorante), formatearGramos(gramosAzucar), aguaFormateada, formatearGramos(gramosSal), aceiteFormateada, pesoTotalTexto, piezasTexto);
+    }
+
+    function copiarReceta() {
+        const texto = registroTextarea.value;
+        if (!texto.trim()) { alert("No hay receta válida."); return; }
+        navigator.clipboard.writeText(texto).then(() => alert("✅ Receta copiada")).catch(() => alert("❌ Error al copiar"));
+    }
+
+    function resetTodo() {
+        harinaGramos = 18000;
+        unidadHarinaSelect.value = 'g';
+        sincronizarCampoHarina();
+        porcLevadura.value = '0.96';
+        porcMejorante.value = '0.1';
+        porcAzucar.value = '1.5';
+        porcAgua.value = '52';
+        porcSal.value = '1.63';
+        porcGrasa.value = '2.3';
+        unidadAguaResultado.value = 'ml';
+        unidadAceiteResultado.value = 'g';
+        pesoPiezaInput.value = '250';
+        calcularTodo();
+    }
+
+    function onHarinaInput() { actualizarHarinaDesdeInput(); calcularTodo(); }
+    function onUnidadHarinaChange() {
+        if (!isNaN(harinaGramos) && harinaGramos > 0) sincronizarCampoHarina();
+        else actualizarHarinaDesdeInput();
+        calcularTodo();
+    }
+
+    function bindEventos() {
+        harinaInputValor.addEventListener('input', onHarinaInput);
+        unidadHarinaSelect.addEventListener('change', onUnidadHarinaChange);
+        [porcAgua, porcSal, porcLevadura, porcAzucar, porcGrasa, porcMejorante].forEach(inp => inp.addEventListener('input', calcularTodo));
+        unidadAguaResultado.addEventListener('change', calcularTodo);
+        unidadAceiteResultado.addEventListener('change', calcularTodo);
+        pesoPiezaInput.addEventListener('input', calcularTodo);
+        copiarBtn.addEventListener('click', copiarReceta);
+        document.getElementById('resetBtn').addEventListener('click', resetTodo);
+    }
+
+    function init() {
+        bindEventos();
+        harinaGramos = 18000;
+        unidadHarinaSelect.value = 'g';
+        harinaInputValor.value = 18000;
+        actualizarHarinaDesdeInput();
+        sincronizarCampoHarina();
+        calcularTodo();
+    }
+    init();
+
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').then(reg => {
+                console.log('✅ SW registrado:', reg.scope);
+            }).catch(err => console.error('❌ Error SW:', err));
+        });
+    }
+</script>
+</body>
+</html>
